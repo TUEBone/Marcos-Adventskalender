@@ -35,7 +35,7 @@ body.settings:not(.inside) .row,body.settings:not(.inside) footer{display:flex;p
 #daily-bvb summary { cursor:pointer; font-weight:700; min-height:32px; }
 #daily-bvb h3 { margin-top:8px }
 #daily-bvb a { color:inherit; }
-</style><link rel="stylesheet" href="weihnachten.css"><main><header><b>✦ Adventsatelier</b><small>WINTER 2026</small><select id="world" aria-label="Kalender wählen"></select></header><article><small id="tag"></small><h1 id="title"></h1><p id="intro"></p><div id="frame"><div id="stage"><div id="scene"><canvas id="art" width="800" height="360" aria-label="Illustrierte Winterwelt"></canvas></div><div class="snowfall" aria-hidden="true"></div><div class="grid" id="days"></div></div></div><button id="back">Zurück zum Kalender</button><div id="panel" tabindex="-1"></div><div id="actions"></div><p id="msg" role="status"></p><details id="daily-bvb" hidden><summary>BVB-Fakt</summary><div></div></details><aside id="daily-saying" aria-labelledby="daily-saying-title" hidden><h2 id="daily-saying-title">Tagesspruch</h2></aside></article><div class="row"><h2>Dezember</h2></div><footer><button id="music">♫ Musik einschalten</button> <span id="saved"></span></footer><label class="calendar-test"><input type="checkbox" id="test"> Testmodus</label></main><script src="./tuerchen-advent.js"></script><script src="./tagesspruch.js"></script><script>
+</style><link rel="stylesheet" href="weihnachten.css"><main><header><b>✦ Adventsatelier</b><small>WINTER 2026</small><select id="world" aria-label="Kalender wählen"></select></header><article><small id="tag"></small><h1 id="title"></h1><p id="intro"></p><div id="frame"><div id="stage"><div id="scene"><canvas id="art" width="800" height="360" aria-label="Illustrierte Winterwelt"></canvas></div><div class="snowfall" aria-hidden="true"></div><div class="grid" id="days"></div></div></div><button id="back">Zurück zum Kalender</button><div id="panel" tabindex="-1"></div><div id="actions"></div><p id="msg" role="status"></p><details id="daily-bvb" hidden><summary>BVB-Fakt</summary><div></div></details><aside id="daily-saying" aria-labelledby="daily-saying-title" hidden><h2 id="daily-saying-title">Tagesspruch</h2></aside></article><div class="row"><h2>Dezember</h2></div><footer><span id="saved"></span></footer><label class="calendar-test"><input type="checkbox" id="test"> Testmodus</label></main><script src="./tuerchen-advent.js"></script><script src="./tagesspruch.js"></script><script>
 const worlds=[
 null,
 null,
@@ -45,7 +45,7 @@ null
 ];
 
 const fixed=3;
-const $=id=>document.getElementById(id),world=$('world'),dayGrid=$('days'),ctx=$('art').getContext('2d');let w=fixed??0,step=0,choice=0,playing=false,deadline=0,clock=0,found=[],hints=0,sequence=[],progress={},audio=null,musicTimer;
+const $=id=>document.getElementById(id),world=$('world'),dayGrid=$('days'),ctx=$('art').getContext('2d');let w=fixed??0,step=0,choice=0,playing=false,deadline=0,clock=0,found=[],hints=0,sequence=[],progress={};
 const now=new Date(),dateKey=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();$('test').checked=new URLSearchParams(location.search).has('test');
 function save(){if($('test').checked){$('saved').textContent='Testmodus · nicht gespeichert';return}try{localStorage.setItem('advent26-v1-'+w,JSON.stringify(progress));$('saved').textContent='Lokal gespeichert'}catch{$('saved').textContent='Speicherung hier nicht verfügbar'}}
 function act(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;$('actions').append(b);return b}
@@ -114,7 +114,7 @@ function code(){let keys=choice?['Mitte','Links','Rechts']:['Rechts','Mitte','Li
 const objects=[['Schlüssel','🗝️',73,54],['Brief','✉️',27,82],['Taschenuhr','⌚',88,86],['Garn','🧶',9,74],['Kerze','🕯️',37,58],['Pinsel','🖌️',54,77],['Feder','🪶',60,28],['Brille','👓',35,28],['Tasse','☕',66,88]];
 function hunt(){clear();playing=true;found=[];hints=0;deadline=Date.now()+60000;panel('Das verlassene Atelier','Finde Schlüssel, Brief und Taschenuhr im Bild.');function tick(){let left=Math.ceil((deadline-Date.now())/1000);if(left<=0){clear();panel('Die Atelieruhr schlägt','Du kannst die Suche noch einmal beginnen.');act('Erneut suchen',hunt);return false}$('msg').textContent=left+' s · '+found.length+'/3 gefunden · '+hints+' Hinweise';return true}objects.forEach(([name,icon,x,y],i)=>{let b=document.createElement('button');b.textContent=icon;b.setAttribute('aria-label',name);b.style.left=x+'%';b.style.top=y+'%';b.dataset.obj=i;$('scene').append(b);b.onclick=()=>{if(!playing||!tick()||i>2||found.includes(i))return;found.push(i);b.hidden=true;if(found.length===3){let points=Math.max(0,300+Math.ceil((deadline-Date.now())/1000)*5-hints*50);finish('Unter dem Brief liegt eine Eintrittskarte für zwei. Deine erste Albumseite ist komplett. '+points+' Punkte.')}else tick()}});act('Hinweis · −50 Punkte',()=>{if(!tick())return;let b=[...document.querySelectorAll('#scene button')].slice(0,3).find(b=>!b.hidden);if(!b.classList.contains('hint')){b.classList.add('hint');hints++}tick()});clock=setInterval(tick,250);tick();$('scene').scrollIntoView({block:'center'})}
 worlds.forEach((d,i)=>{if(d&&(fixed===null||i===fixed))world.add(new Option(d[0],i))});world.onchange=()=>{w=Number(world.value);home()};$('test').onchange=grid;
-$('music').onclick=async()=>{if(audio){clearInterval(musicTimer);await audio.close();audio=null;$('music').textContent='♫ Musik einschalten';return}audio=new (window.AudioContext||window.webkitAudioContext)();await audio.resume();let n=0;function note(){let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=[392,494,587,494,440,523,659,523][n++%8];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.045,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.7);o.connect(g);g.connect(audio.destination);o.start();o.stop(t+.72)}note();musicTimer=setInterval(note,750);$('music').textContent='♫ Musik ausschalten'};home();
+home();
 const snow=document.querySelector('.snowfall');
 for(let i=0;i<80;i++){
   const crystal=document.createElement('i');
@@ -154,6 +154,29 @@ radial-gradient(circle,#fffbd4 1px,#ffc96d 1.6px,transparent 3.6px) right center
   }
 }
 
+})();
+</script>
+<style>#chor-toggle{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:50;padding:8px 12px;border:1px solid #d5b77a;border-radius:20px;background:#172a2bef;color:#fff4db;font:500 14px/1.4 system-ui;cursor:pointer}</style>
+<button type="button" id="chor-toggle" aria-pressed="false">♫ Musik einschalten</button>
+<script>
+(()=>{
+ const button=document.getElementById('chor-toggle');
+ const recording=new Audio();
+ recording.preload='none';
+ recording.src='./Chor.m4a';
+ recording.loop=true;
+ recording.volume=0.35;
+ function sync(){
+  button.setAttribute('aria-pressed',String(!recording.paused));
+  button.textContent=recording.paused?'♫ Musik einschalten':'♫ Musik ausschalten';
+ }
+ recording.addEventListener('play',sync);
+ recording.addEventListener('pause',sync);
+ button.onclick=async()=>{
+  if(!recording.paused){recording.pause();return}
+  try{await recording.play()}catch{button.textContent='Musik erneut starten'}
+ };
+ window.addEventListener('pagehide',()=>recording.pause());
 })();
 </script>
 </html>
