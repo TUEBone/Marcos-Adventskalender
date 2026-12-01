@@ -81,7 +81,7 @@ async function openDoor(number=1){
     door.classList.remove('revealing');
   }
   document.body.classList.add('inside');if(new Date()<new Date(2026,11,number)){clear();panel('Benimm dich','Dieses Türchen öffnet sich am '+number+'. Dezember.');santaWarning($('panel'));showDailySaying();showDailyBvbFact();window.scrollTo(0,0);return;}
-  if(number===1) start(); else {clear();panel('Türchen '+number,'');}
+  clear();panel(number+'. Dezember','');
   addChristmasStory(number);showDailySaying(number);showDailyBvbFact(number);$('panel').focus({preventScroll:true});
 }
 async function returnToCalendar(){
@@ -179,4 +179,9 @@ radial-gradient(circle,#fffbd4 1px,#ffc96d 1.6px,transparent 3.6px) right center
  window.addEventListener('pagehide',()=>recording.pause());
 })();
 </script>
-</html>
+<style>
+body.inside main > header,
+body.inside main > article > :is(#tag,#title,#intro,#frame),
+body.inside main > .row,
+body.inside main > footer {display:none!important}
+</style></html>
